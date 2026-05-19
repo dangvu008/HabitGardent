@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Habit Garden 🌿</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a1a10;--surface:rgba(255,255,255,0.06);--border:rgba(163,177,138,0.2);
+  --green:#52b788;--amber:#e9c46a;--sage:#a3b18a;--white:#e8f5e9;
+}
+body{background:var(--bg);font-family:'Inter',sans-serif;color:var(--white);min-height:100vh;overflow-x:hidden}
+
+/* Ambient background */
+.bg-glow{position:fixed;inset:0;pointer-events:none;z-index:0}
+.bg-glow::before{content:'';position:absolute;top:-20%;left:-20%;width:60%;height:60%;
+  background:radial-gradient(ellipse,rgba(82,183,136,0.12) 0%,transparent 70%);animation:drift1 8s ease-in-out infinite alternate}
+.bg-glow::after{content:'';position:absolute;bottom:-20%;right:-20%;width:60%;height:60%;
+  background:radial-gradient(ellipse,rgba(233,196,106,0.08) 0%,transparent 70%);animation:drift2 10s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(5%,5%)}}
+@keyframes drift2{to{transform:translate(-5%,-5%)}}
+
+/* Particles */
+.particles{position:fixed;inset:0;pointer-events:none;z-index:0}
+.particle{position:absolute;border-radius:50%;animation:float-up linear infinite;opacity:0}
+@keyframes float-up{0%{transform:translateY(100vh) scale(0);opacity:0}
+  10%{opacity:.6}90%{opacity:.2}100%{transform:translateY(-20px) scale(1);opacity:0}}
+
+/* Layout */
+.app{position:relative;z-index:1;max-width:420px;margin:0 auto;padding:24px 20px 100px}
+
+/* Header */
+.header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px}
+.greeting h1{font-size:24px;font-weight:700;letter-spacing:-.5px}
+.greeting p{font-size:13px;color:var(--sage);margin-top:2px}
+.streak-badge{background:rgba(233,196,106,0.15);border:1px solid rgba(233,196,106,0.3);
+  border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;color:var(--amber);
+  animation:pulse-badge 2s ease-in-out infinite}
+@keyframes pulse-badge{0%,100%{box-shadow:0 0 0 0 rgba(233,196,106,0.3)}50%{box-shadow:0 0 0 6px rgba(233,196,106,0)}}
+
+/* Garden Hero */
+.garden-hero{position:relative;background:var(--surface);border:1px solid var(--border);
+  border-radius:24px;padding:20px;margin-bottom:20px;overflow:hidden;cursor:pointer;
+  transition:transform .3s ease,box-shadow .3s ease;backdrop-filter:blur(20px)}
+.garden-hero:hover{transform:translateY(-2px);box-shadow:0 20px 60px rgba(82,183,136,0.15)}
+.garden-hero::before{content:'';position:absolute;inset:0;background:
+  radial-gradient(ellipse at 50% 0%,rgba(82,183,136,0.08),transparent 70%)}
+.garden-island{display:flex;justify-content:center;align-items:center;height:160px;position:relative}
+
+/* Floating island SVG area */
+.island-wrap{position:relative;animation:island-float 4s ease-in-out infinite}
+@keyframes island-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+.island-base{width:200px;height:80px;background:linear-gradient(180deg,#3d6b2f 0%,#5c4027 60%,#3d2a18 100%);
+  border-radius:50%;position:relative;box-shadow:0 20px 40px rgba(0,0,0,0.5),0 0 30px rgba(82,183,136,0.1) inset}
+.island-base::before{content:'';position:absolute;top:-6px;left:10px;right:10px;height:20px;
+  background:linear-gradient(180deg,#5a8a40,#3d6b2f);border-radius:50%;box-shadow:0 0 15px rgba(82,183,136,0.3)}
+
+/* Plants on island */
+.plant{position:absolute;bottom:100%;transform-origin:bottom center;animation:sway 3s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+.plant-sprout{left:30px;font-size:28px;animation-delay:0.5s}
+.plant-fern{left:80px;font-size:40px;bottom:calc(100% - 5px)}
+.plant-tree{right:20px;font-size:50px;bottom:calc(100% - 8px);animation-delay:1s}
+.plant-glow{filter:drop-shadow(0 0 8px rgba(82,183,136,0.6))}
+
+/* Fireflies */
+.firefly{position:absolute;width:4px;height:4px;border-radius:50%;background:var(--amber);
+  box-shadow:0 0 6px 2px var(--amber);animation:firefly-move linear infinite;opacity:0}
+@keyframes firefly-move{0%{opacity:0;transform:translate(0,0)}20%{opacity:.9}80%{opacity:.7}100%{opacity:0;transform:translate(var(--fx),var(--fy))}}
+
+/* XP Bar */
+.xp-row{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.xp-label{font-size:12px;color:var(--sage)}
+.xp-bar{flex:1;height:6px;background:rgba(255,255,255,0.08);border-radius:999px;margin:0 12px;overflow:hidden}
+.xp-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--amber));border-radius:999px;
+  width:0%;transition:width 1.2s cubic-bezier(.4,0,.2,1);box-shadow:0 0 8px rgba(82,183,136,0.5)}
+.level-badge{background:rgba(233,196,106,0.15);border:1px solid rgba(233,196,106,0.3);
+  padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;color:var(--amber)}
+
+/* Stats row */
+.stats-row{display:flex;gap:10px;margin-bottom:20px}
+.stat-chip{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  padding:12px 8px;text-align:center;backdrop-filter:blur(12px);
+  transition:transform .2s,box-shadow .2s;cursor:default}
+.stat-chip:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(82,183,136,0.1)}
+.stat-chip .val{font-size:20px;font-weight:700;display:block}
+.stat-chip .lbl{font-size:11px;color:var(--sage);margin-top:2px}
+
+/* Habits section */
+.section-title{font-size:13px;font-weight:600;color:var(--sage);text-transform:uppercase;
+  letter-spacing:.08em;margin-bottom:12px}
+.habits-list{display:flex;flex-direction:column;gap:10px}
+
+/* Habit card */
+.habit-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;
+  padding:16px;display:flex;align-items:center;gap:14px;
+  backdrop-filter:blur(20px);cursor:pointer;position:relative;overflow:hidden;
+  transition:transform .2s,border-color .3s,box-shadow .3s;user-select:none}
+.habit-card:hover{transform:translateX(4px);border-color:rgba(163,177,138,0.4)}
+.habit-card.completing{animation:card-complete .5s ease forwards}
+@keyframes card-complete{0%{transform:scale(1)}40%{transform:scale(1.03)}100%{transform:scale(1)}}
+.habit-card.done{border-color:rgba(82,183,136,0.3);background:rgba(82,183,136,0.07)}
+.habit-card::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(82,183,136,0.05),transparent);
+  transform:translateX(-100%);transition:transform .6s}
+.habit-card:active::after{transform:translateX(100%)}
+
+/* Progress ring */
+.ring-wrap{position:relative;width:48px;height:48px;flex-shrink:0}
+.ring-wrap svg{transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:rgba(255,255,255,0.08);stroke-width:3}
+.ring-fill{fill:none;stroke-width:3;stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.4,0,.2,1),stroke .3s}
+.ring-emoji{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px}
+
+/* Habit info */
+.habit-info{flex:1;min-width:0}
+.habit-name{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.habit-sub{font-size:12px;color:var(--sage);margin-top:2px}
+.habit-card.done .habit-name{text-decoration:line-through;opacity:.6}
+
+/* Check button */
+.check-btn{width:32px;height:32px;border-radius:50%;border:2px solid rgba(163,177,138,0.4);
+  background:transparent;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .3s;font-size:14px;flex-shrink:0}
+.check-btn:hover{border-color:var(--green);background:rgba(82,183,136,0.1)}
+.check-btn.checked{border-color:var(--green);background:var(--green);animation:check-pop .4s cubic-bezier(.36,.07,.19,.97)}
+@keyframes check-pop{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
+
+/* Confetti burst */
+.confetti-burst{position:fixed;pointer-events:none;z-index:999}
+.confetto{position:absolute;width:8px;height:8px;border-radius:2px;animation:confetto-fly .8s ease-out forwards}
+@keyframes confetto-fly{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--cx),var(--cy)) rotate(var(--cr))}}
+
+/* Bottom nav */
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;
+  padding:12px 20px 28px;background:rgba(10,26,16,0.85);backdrop-filter:blur(20px);
+  border-top:1px solid var(--border);z-index:100}
+.nav-items{display:flex;justify-content:space-around}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;
+  padding:6px 16px;border-radius:12px;transition:background .2s}
+.nav-item:hover{background:rgba(255,255,255,0.05)}
+.nav-item.active{color:var(--amber)}
+.nav-item .icon{font-size:22px}
+.nav-item .label{font-size:10px;font-weight:500;color:var(--sage)}
+.nav-item.active .label{color:var(--amber)}
+.nav-active-dot{width:4px;height:4px;border-radius:50%;background:var(--amber);
+  box-shadow:0 0 6px var(--amber);margin:0 auto;margin-top:2px}
+
+/* XP popup */
+.xp-popup{position:fixed;pointer-events:none;z-index:998;font-size:14px;font-weight:700;
+  color:var(--amber);text-shadow:0 0 10px rgba(233,196,106,0.5);
+  animation:xp-rise .9s ease-out forwards}
+@keyframes xp-rise{0%{opacity:1;transform:translateY(0) scale(.8)}100%{opacity:0;transform:translateY(-60px) scale(1.1)}}
+
+/* Plant level up modal */
+.levelup-modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  z-index:999;background:rgba(0,0,0,0.6);backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .3s}
+.levelup-modal.show{opacity:1;pointer-events:all}
+.levelup-card{background:linear-gradient(135deg,rgba(20,40,25,0.95),rgba(10,20,14,0.98));
+  border:1px solid rgba(233,196,106,0.3);border-radius:28px;padding:32px;text-align:center;
+  box-shadow:0 0 60px rgba(233,196,106,0.1);transform:scale(0.8);transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+.levelup-modal.show .levelup-card{transform:scale(1)}
+.levelup-plant{font-size:72px;animation:levelup-bounce 1s ease infinite alternate}
+@keyframes levelup-bounce{to{transform:scale(1.15) rotate(5deg)}}
+.levelup-title{font-size:22px;font-weight:700;margin-top:16px;color:var(--amber)}
+.levelup-sub{font-size:14px;color:var(--sage);margin-top:6px}
+.levelup-btn{margin-top:20px;background:var(--amber);color:#1a0f00;font-weight:700;font-size:15px;
+  border:none;padding:12px 32px;border-radius:999px;cursor:pointer;
+  transition:transform .2s,box-shadow .2s;box-shadow:0 0 20px rgba(233,196,106,0.3)}
+.levelup-btn:hover{transform:scale(1.05);box-shadow:0 0 30px rgba(233,196,106,0.4)}
+</style>
+</head>
+<body>
+
+<div class="bg-glow"></div>
+<div class="particles" id="particles"></div>
+
+<div class="app">
+  <!-- Header -->
+  <div class="header">
+    <div class="greeting">
+      <h1>Chào buổi sáng, Minh 🌿</h1>
+      <p id="dateLabel">Chủ Nhật, 17 tháng 5</p>
+    </div>
+    <div class="streak-badge" id="streakBadge">🔥 14 ngày</div>
+  </div>
+
+  <!-- Garden Hero -->
+  <div class="garden-hero" onclick="shakeGarden()">
+    <div class="garden-island">
+      <div class="island-wrap" id="islandWrap">
+        <div class="island-base" id="islandBase">
+          <span class="plant plant-sprout plant-glow" id="p1">🌱</span>
+          <span class="plant plant-fern plant-glow" id="p2">🌿</span>
+          <span class="plant plant-tree plant-glow" id="p3">🌳</span>
+        </div>
+        <!-- Fireflies -->
+        <div class="firefly" id="ff1" style="left:20px;bottom:60px;--fx:30px;--fy:-40px;animation-duration:3s;animation-delay:0s"></div>
+        <div class="firefly" id="ff2" style="left:100px;bottom:80px;--fx:-20px;--fy:-60px;animation-duration:4s;animation-delay:1s"></div>
+        <div class="firefly" id="ff3" style="right:30px;bottom:50px;--fx:15px;--fy:-50px;animation-duration:3.5s;animation-delay:0.5s"></div>
+        <div class="firefly" id="ff4" style="left:50%;bottom:90px;--fx:-30px;--fy:-35px;animation-duration:5s;animation-delay:2s"></div>
+      </div>
+    </div>
+    <div class="xp-row">
+      <span class="xp-label">Vườn của bạn</span>
+      <div class="level-badge">Lv.7 Botanist</div>
+    </div>
+    <div class="xp-row" style="margin-top:8px">
+      <span class="xp-label" id="xpLabel">82 XP to next level</span>
+      <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+      <span class="xp-label" id="xpPct">68%</span>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-chip"><span class="val" id="statStreak">14</span><span class="lbl">🔥 Streak</span></div>
+    <div class="stat-chip"><span class="val" id="statDone">0</span><span class="lbl">✅ Hôm nay</span></div>
+    <div class="stat-chip"><span class="val">4</span><span class="lbl">🌱 Cây</span></div>
+  </div>
+
+  <!-- Habits -->
+  <div class="section-title">Thói quen hôm nay</div>
+  <div class="habits-list" id="habitsList"></div>
+</div>
+
+<!-- Bottom Nav -->
+<div class="bottom-nav">
+  <div class="nav-items">
+    <div class="nav-item active"><span class="icon">🏡</span><span class="label">Vườn</span><div class="nav-active-dot"></div></div>
+    <div class="nav-item"><span class="icon">📊</span><span class="label">Thống kê</span></div>
+    <div class="nav-item"><span class="icon">🏆</span><span class="label">Thách thức</span></div>
+    <div class="nav-item"><span class="icon">👤</span><span class="label">Hồ sơ</span></div>
+  </div>
+</div>
+
+<!-- Level Up Modal -->
+<div class="levelup-modal" id="levelupModal">
+  <div class="levelup-card">
+    <div class="levelup-plant" id="levelupPlant">🌳</div>
+    <div class="levelup-title">Cây đã lớn lên! 🎉</div>
+    <div class="levelup-sub" id="levelupSub">Bạn đã hoàn thành 3 thói quen liên tiếp!</div>
+    <button class="levelup-btn" onclick="closeLevelUp()">Tuyệt vời! ✨</button>
+  </div>
+</div>
+
+<script>
+// ── Data ──────────────────────────────────────
+const habits = [
+  {id:'water',  emoji:'💧', name:'Uống 8 ly nước',    sub:'6 / 8 ly',   progress:0.75, done:false, xp:10},
+  {id:'read',   emoji:'📚', name:'Đọc sách 30 phút',  sub:'Đã hoàn thành',progress:1.0,  done:true,  xp:15},
+  {id:'run',    emoji:'🏃', name:'Chạy buổi sáng',    sub:'Chưa bắt đầu',progress:0.0,  done:false, xp:20},
+  {id:'meditate',emoji:'🧘',name:'Thiền 10 phút',     sub:'Đang thực hiện',progress:0.5, done:false, xp:12},
+];
+let xp = 68, totalDone = 1;
+
+// ── Particles ────────────────────────────────
+function createParticles(){
+  const c = document.getElementById('particles');
+  for(let i=0;i<18;i++){
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = 2+Math.random()*3;
+    const colors = ['#52b788','#a3b18a','#e9c46a','#b7e4c7'];
+    p.style.cssText = `width:${size}px;height:${size}px;left:${Math.random()*100}%;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      animation-duration:${6+Math.random()*10}s;animation-delay:${Math.random()*8}s`;
+    c.appendChild(p);
+  }
+}
+
+// ── Render habits ────────────────────────────
+function renderHabits(){
+  const list = document.getElementById('habitsList');
+  list.innerHTML = '';
+  habits.forEach(h => {
+    const r = 20, circ = 2*Math.PI*r;
+    const offset = circ - h.progress * circ;
+    const color = h.done ? '#e9c46a' : h.progress>0 ? '#52b788' : 'rgba(255,255,255,0.15)';
+    list.innerHTML += `
+    <div class="habit-card${h.done?' done':''}" id="card-${h.id}" onclick="toggleHabit('${h.id}')">
+      <div class="ring-wrap">
+        <svg width="48" height="48" viewBox="0 0 48 48">
+          <circle class="ring-bg" cx="24" cy="24" r="${r}"/>
+          <circle class="ring-fill" cx="24" cy="24" r="${r}"
+            stroke="${color}"
+            stroke-dasharray="${circ}"
+            stroke-dashoffset="${offset}"/>
+        </svg>
+        <div class="ring-emoji">${h.emoji}</div>
+      </div>
+      <div class="habit-info">
+        <div class="habit-name">${h.name}</div>
+        <div class="habit-sub">${h.done?'✅ Hoàn thành!':h.sub}</div>
+      </div>
+      <div class="check-btn${h.done?' checked':''}" id="btn-${h.id}">${h.done?'✓':''}</div>
+    </div>`;
+  });
+}
+
+// ── Toggle habit ─────────────────────────────
+function toggleHabit(id){
+  const h = habits.find(x=>x.id===id);
+  if(h.done) return;
+  h.done = true; h.progress = 1.0; h.sub = 'Hoàn thành!';
+  totalDone++;
+  xp = Math.min(100, xp + h.xp);
+
+  const card = document.getElementById('card-'+id);
+  card.classList.add('completing');
+
+  // XP popup
+  showXpPopup(card, '+'+h.xp+' XP ⭐');
+
+  // Confetti
+  const rect = card.getBoundingClientRect();
+  spawnConfetti(rect.left + rect.width/2, rect.top + rect.height/2);
+
+  renderHabits();
+  updateStats();
+  updateXP();
+
+  // Level up check
+  if(totalDone === 3){ setTimeout(showLevelUp, 800); }
+}
+
+function showXpPopup(el, text){
+  const rect = el.getBoundingClientRect();
+  const d = document.createElement('div');
+  d.className = 'xp-popup';
+  d.textContent = text;
+  d.style.cssText = `left:${rect.left+rect.width/2}px;top:${rect.top}px;transform:translateX(-50%)`;
+  document.body.appendChild(d);
+  setTimeout(()=>d.remove(), 1000);
+}
+
+function spawnConfetti(x, y){
+  const colors=['#52b788','#e9c46a','#a3b18a','#fff','#f4a261'];
+  const wrap = document.createElement('div');
+  wrap.className = 'confetti-burst';
+  wrap.style.cssText = `left:${x}px;top:${y}px`;
+  for(let i=0;i<16;i++){
+    const c = document.createElement('div');
+    c.className = 'confetto';
+    const angle = (i/16)*360, dist = 60+Math.random()*60;
+    const cx = Math.cos(angle*Math.PI/180)*dist+'px';
+    const cy = (Math.sin(angle*Math.PI/180)*dist - 40)+'px';
+    c.style.cssText = `background:${colors[i%colors.length]};--cx:${cx};--cy:${cy};--cr:${Math.random()*360}deg`;
+    wrap.appendChild(c);
+  }
+  document.body.appendChild(wrap);
+  setTimeout(()=>wrap.remove(), 900);
+}
+
+function updateStats(){
+  document.getElementById('statDone').textContent = totalDone;
+  // Animate number
+  const el = document.getElementById('statDone');
+  el.style.transform = 'scale(1.4)';
+  el.style.color = '#e9c46a';
+  setTimeout(()=>{el.style.transform='scale(1)';el.style.color=''},300);
+}
+
+function updateXP(){
+  document.getElementById('xpFill').style.width = xp+'%';
+  document.getElementById('xpPct').textContent = xp+'%';
+  document.getElementById('xpLabel').textContent = Math.round((100-xp)*1.2)+' XP to next level';
+  // Update plant based on progress
+  if(xp > 85){ document.getElementById('p3').textContent='🌴'; }
+}
+
+function shakeGarden(){
+  const island = document.getElementById('islandWrap');
+  island.style.animation = 'none';
+  island.style.transform = 'rotate(-5deg) scale(1.05)';
+  setTimeout(()=>{ island.style.transform='rotate(5deg)'; },100);
+  setTimeout(()=>{ island.style.transform=''; island.style.animation='island-float 4s ease-in-out infinite'; },250);
+  // Scatter fireflies
+  document.querySelectorAll('.firefly').forEach(ff=>{
+    ff.style.animation = 'none';
+    setTimeout(()=>ff.style.animation='', 50);
+  });
+}
+
+function showLevelUp(){
+  document.getElementById('levelupModal').classList.add('show');
+}
+function closeLevelUp(){
+  document.getElementById('levelupModal').classList.remove('show');
+}
+
+// ── Init ─────────────────────────────────────
+createParticles();
+renderHabits();
+updateStats();
+setTimeout(()=>{ document.getElementById('xpFill').style.width = xp+'%'; }, 300);
+
+// Date
+const d = new Date();
+const days=['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+document.getElementById('dateLabel').textContent = `${days[d.getDay()]}, ${d.getDate()} tháng ${d.getMonth()+1}`;
+
+// Animate streak counter
+let s=0; const target=14;
+const si = setInterval(()=>{
+  s=Math.min(s+1,target);
+  document.getElementById('statStreak').textContent=s;
+  if(s>=target) clearInterval(si);
+},80);
+</script>
+</body>
+</html>
